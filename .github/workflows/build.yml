@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unzip project
-        run: unzip -o PBO_Fishing_Assistant_Android_Prototype_0_5.zip
+        run: unzip -o PBO_Fishing_Assistant_Android_v0_5_fixed.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
