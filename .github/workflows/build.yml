@@ -3,19 +3,34 @@ name: Build PBO Auto Fisher APK
 
 on:
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
+  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip project
-        run: unzip -o PBO-AutoFisher-Redmi10Prime-v0.4.0.zip
+      - name: Verify project ZIP
+        run: |
+          test -f PBO-AutoFisher-Redmi10Prime-v0.4.0.zip
+          unzip -t PBO-AutoFisher-Redmi10Prime-v0.4.0.zip
+
+      - name: Extract Android project
+        run: |
+          unzip -o PBO-AutoFisher-Redmi10Prime-v0.4.0.zip
+          test -f PBO-AutoFisher/app/build.gradle.kts
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -23,28 +38,39 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
-      - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Check Gradle version
+        run: gradle --version
 
       - name: Run unit tests
         working-directory: PBO-AutoFisher
-        run: gradle test
+        run: gradle test --no-daemon
 
-      - name: Build APK
+      - name: Build Debug APK
         working-directory: PBO-AutoFisher
-        run: gradle assembleDebug
+        run: gradle assembleDebug --no-daemon
+
+      - name: Verify APK exists
+        run: |
+          test -f PBO-AutoFisher/app/build/outputs/apk/debug/app-debug.apk
+          ls -lh PBO-AutoFisher/app/build/outputs/apk/debug/
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: PBO-AutoFisher-APK
-          path: PBO-AutoFisher/app/build/outputs/apk/debug/*.apk
-          
+          name: PBO-AutoFisher-Redmi10Prime-APK
+          path: PBO-AutoFisher/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
