@@ -1,8 +1,9 @@
+
 name: Build PBO Auto Fisher APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   workflow_dispatch:
 
 jobs:
@@ -14,25 +15,36 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Unzip project
-        run: unzip -o "*.zip"
+        run: unzip -o PBO-AutoFisher-Redmi10Prime-v0.4.0.zip
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
+          distribution: temurin
           java-version: '17'
-          distribution: 'temurin'
 
-      - name: Set up Gradle 8.11.1
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.11.1'
+          gradle-version: '8.9'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Run unit tests
+        working-directory: PBO-AutoFisher
+        run: gradle test
 
       - name: Build APK
         working-directory: PBO-AutoFisher
-        run: gradle assembleDebug -Pkotlin.jvm.target.validation.mode=ignore --stacktrace
+        run: gradle assembleDebug
 
-      - name: Upload Debug APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: PBO-AutoFisher-debug-apk
-          path: PBO-AutoFisher/app/build/outputs/apk/debug/app-debug.apk
+          name: PBO-AutoFisher-APK
+          path: PBO-AutoFisher/app/build/outputs/apk/debug/*.apk
+          
